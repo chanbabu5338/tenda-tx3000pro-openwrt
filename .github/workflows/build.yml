@@ -1,12 +1,30 @@
 
-name: Test OpenWrt Build
+name: Check TX3000 Pro OpenWrt Profile
 
 on:
   workflow_dispatch:
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Check runner
-        run: echo "GitHub Actions is working"
+      - name: Download OpenWrt source
+        run: |
+          git clone --depth 1 https://git.openwrt.org/openwrt/openwrt.git openwrt
+
+      - name: Search TX3000 Pro profile
+        run: |
+          cd openwrt
+
+          echo "Searching for Tenda TX3000 Pro..."
+
+          grep -RniE 'tx3000.?pro|tenda.*tx3000|tx3000.*tenda' \
+            target/linux/mediatek/image \
+            target/linux/mediatek/dts || true
+
+          echo "Searching for MT7981 device profiles..."
+
+          grep -Rni 'mt7981' \
+            target/linux/mediatek/image \
+            target/linux/mediatek/dts | head -60 || true
